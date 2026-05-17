@@ -1,6 +1,6 @@
 # GitHub Dev Card Generator
 
-A modern, dynamic web application that generates beautiful, shareable developer profiles based on public GitHub activity. 
+An easy-to-use web app that takes any GitHub username and instantly generates a personalized "Developer Card". The app acts as a resume builder for developers by automatically reading their public GitHub activity, summarizing their top skills, highlighting their best projects, and creating a beautiful, shareable profile card. 
 
 This project uses a **FastAPI** backend to scrape and analyze GitHub data using Google's Gemini AI, and a stunning **Vanilla JS/HTML/CSS** frontend to display the generated profile card.
 
