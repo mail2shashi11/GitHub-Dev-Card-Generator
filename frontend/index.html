@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Dev Card Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --page: #fff8ed;
+            --surface: #ffffff;
+            --surface-soft: #f5fbff;
+            --ink: #182033;
+            --muted: #667085;
+            --border-color: #d8deea;
+            --coral: #ff624f;
+            --blue: #346dff;
+            --teal: #00a887;
+            --gold: #f6b73c;
+            --violet: #7c4dff;
+            --error-color: #c92a2a;
+            --shadow: 0 24px 80px rgba(24, 32, 51, 0.18);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            background: #050816;
+            color: var(--ink);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.5;
+            position: relative;
+            overflow-x: hidden;
+            isolation: isolate;
+        }
+
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::before {
+            background:
+                radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.92) 0 1px, transparent 1.6px),
+                radial-gradient(circle at 44% 72%, rgba(0, 255, 209, 0.75) 0 1px, transparent 1.8px),
+                radial-gradient(circle at 78% 32%, rgba(120, 170, 255, 0.88) 0 1px, transparent 1.7px),
+                radial-gradient(circle at 25% 86%, rgba(255, 201, 87, 0.76) 0 1px, transparent 1.7px),
+                radial-gradient(circle at 88% 82%, rgba(255, 255, 255, 0.86) 0 1px, transparent 1.6px),
+                linear-gradient(135deg, #050816 0%, #091a33 34%, #071d2d 58%, #170f35 100%);
+            background-size: 180px 180px, 240px 240px, 320px 320px, 420px 420px, 560px 560px, 100% 100%;
+            animation: starDrift 42s linear infinite;
+        }
+
+        body::after {
+            background:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='360' viewBox='0 0 900 360'%3E%3Cpath d='M-40 112 C80 22 170 202 292 112 S526 22 648 112 S836 202 940 112' fill='none' stroke='%2300ffd1' stroke-width='2' stroke-opacity='.42'/%3E%3Cpath d='M-40 204 C80 114 170 294 292 204 S526 114 648 204 S836 294 940 204' fill='none' stroke='%237aa7ff' stroke-width='2' stroke-opacity='.35'/%3E%3Cpath d='M-40 292 C80 202 170 382 292 292 S526 202 648 292 S836 382 940 292' fill='none' stroke='%23ff6bcb' stroke-width='2' stroke-opacity='.30'/%3E%3C/svg%3E"),
+                repeating-linear-gradient(90deg, rgba(0, 255, 209, 0.08) 0 1px, transparent 1px 86px),
+                repeating-linear-gradient(0deg, rgba(122, 167, 255, 0.06) 0 1px, transparent 1px 86px),
+                linear-gradient(115deg, rgba(52, 109, 255, 0.24), rgba(0, 168, 135, 0.12) 45%, rgba(255, 98, 79, 0.16));
+            background-size: 900px 360px, 86px 86px, 86px 86px, 100% 100%;
+            mix-blend-mode: screen;
+            opacity: 0.72;
+            animation: waveFlow 18s linear infinite, energyPulse 7s ease-in-out infinite;
+        }
+
+        @keyframes starDrift {
+            from {
+                background-position: 0 0, 0 0, 0 0, 0 0, 0 0, center;
+            }
+            to {
+                background-position: -180px 260px, 240px 320px, -320px 420px, 420px 520px, -560px 700px, center;
+            }
+        }
+
+        @keyframes waveFlow {
+            from {
+                background-position: 0 0, 0 0, 0 0, center;
+            }
+            to {
+                background-position: -900px 180px, 86px 86px, -86px 86px, center;
+            }
+        }
+
+        @keyframes energyPulse {
+            0%, 100% {
+                opacity: 0.58;
+                filter: saturate(1);
+            }
+            50% {
+                opacity: 0.82;
+                filter: saturate(1.45);
+            }
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 1060px;
+            min-height: 620px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid rgba(187, 223, 255, 0.34);
+            border-radius: 8px;
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.34), 0 0 54px rgba(0, 255, 209, 0.1);
+            display: grid;
+            grid-template-columns: minmax(320px, 0.9fr) minmax(360px, 1.1fr);
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+
+        .app-shell::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 8px;
+            background: linear-gradient(90deg, var(--coral), var(--gold), var(--teal), var(--blue), var(--violet));
+            z-index: 2;
+        }
+
+        .control-panel {
+            padding: 52px 44px 44px;
+            background:
+                linear-gradient(180deg, rgba(255, 246, 229, 0.98), rgba(255, 255, 255, 0.96)),
+                repeating-linear-gradient(90deg, rgba(255, 98, 79, 0.08) 0 1px, transparent 1px 18px);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .preview-panel {
+            padding: 52px 44px 44px;
+            background:
+                linear-gradient(180deg, rgba(245, 251, 255, 0.94), rgba(255, 255, 255, 0.98)),
+                repeating-linear-gradient(0deg, rgba(0, 168, 135, 0.08) 0 1px, transparent 1px 22px);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .brand-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 34px;
+            color: var(--muted);
+            font-weight: 800;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+
+        .brand-mark {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            color: #ffffff;
+            background: linear-gradient(135deg, var(--coral), var(--blue));
+            box-shadow: 0 12px 24px rgba(52, 109, 255, 0.22);
+        }
+
+        .brand-text {
+            color: #334155;
+        }
+
+        h1 {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            width: fit-content;
+            font-size: 2.55rem;
+            line-height: 1.02;
+            font-weight: 800;
+            margin: 0 0 18px;
+            color: var(--ink);
+            white-space: nowrap;
+            isolation: isolate;
+        }
+
+        h1::before {
+            content: "";
+            position: absolute;
+            inset: -14px -18px -12px;
+            border-radius: 8px;
+            background:
+                radial-gradient(circle at 9% 28%, rgba(255, 98, 79, 0.42) 0 3px, transparent 4px),
+                radial-gradient(circle at 18% 76%, rgba(246, 183, 60, 0.42) 0 2px, transparent 3px),
+                radial-gradient(circle at 44% 12%, rgba(0, 168, 135, 0.34) 0 2px, transparent 3px),
+                radial-gradient(circle at 72% 72%, rgba(124, 77, 255, 0.32) 0 3px, transparent 4px),
+                linear-gradient(100deg, rgba(52, 109, 255, 0.95) 0 38%, rgba(255, 255, 255, 0) 38%),
+                linear-gradient(100deg, rgba(255, 98, 79, 0.18), rgba(246, 183, 60, 0.34) 58%, rgba(0, 168, 135, 0.14));
+            transform: rotate(-1.5deg);
+            z-index: -1;
+            box-shadow: 0 14px 32px rgba(52, 109, 255, 0.16);
+        }
+
+        .title-github {
+            color: #ffffff;
+            padding: 6px 10px 8px;
+            text-shadow: 0 2px 14px rgba(24, 32, 51, 0.35);
+        }
+
+        .title-dev-card {
+            color: #0b1f4d;
+            padding: 6px 10px 8px;
+            background: linear-gradient(180deg, transparent 52%, rgba(246, 183, 60, 0.54) 52%);
+            border-radius: 8px;
+        }
+
+        p.subtitle {
+            color: var(--muted);
+            margin-bottom: 34px;
+            max-width: 420px;
+            font-size: 1rem;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .field-label {
+            display: block;
+            color: #334155;
+            font-size: 0.85rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 14px 16px;
+            color: var(--ink);
+            font-size: 1rem;
+            outline: none;
+            transition: var(--transition);
+            box-shadow: 0 8px 20px rgba(24, 32, 51, 0.06);
+        }
+
+        input:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 4px rgba(52, 109, 255, 0.14);
+        }
+
+        input::placeholder {
+            color: #98a2b3;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--blue), var(--teal));
+            color: white;
+            border: 1px solid rgba(24, 32, 51, 0.08);
+            border-radius: 6px;
+            padding: 14px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 140px;
+            box-shadow: 0 14px 26px rgba(0, 168, 135, 0.22);
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 18px 32px rgba(52, 109, 255, 0.24);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .quick-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .sample-btn {
+            min-width: auto;
+            padding: 8px 12px;
+            color: #344054;
+            background: #ffffff;
+            border-color: var(--border-color);
+            box-shadow: none;
+            font-size: 0.85rem;
+        }
+
+        .sample-btn:hover:not(:disabled) {
+            color: #ffffff;
+            background: var(--coral);
+            border-color: var(--coral);
+            box-shadow: 0 10px 20px rgba(255, 98, 79, 0.2);
+        }
+
+        .error-message {
+            color: var(--error-color);
+            background-color: rgba(201, 42, 42, 0.08);
+            border: 1px solid rgba(201, 42, 42, 0.18);
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 24px;
+            display: none;
+            font-size: 0.9rem;
+        }
+
+        .preview-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .preview-title {
+            color: var(--ink);
+            font-size: 1rem;
+            font-weight: 800;
+        }
+
+        .preview-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 30px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            color: #075e4f;
+            background: rgba(0, 168, 135, 0.12);
+            border: 1px solid rgba(0, 168, 135, 0.2);
+            font-size: 0.78rem;
+            font-weight: 800;
+        }
+
+        #result-area {
+            width: 100%;
+            min-height: 430px;
+            display: grid;
+            align-content: center;
+        }
+
+        .skeleton {
+            display: none;
+            background: linear-gradient(90deg, rgba(255, 98, 79, 0.12) 25%, rgba(52, 109, 255, 0.12) 50%, rgba(0, 168, 135, 0.12) 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 8px;
+            height: 360px;
+            width: 100%;
+            border: 1px solid var(--border-color);
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .card-container {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .card-container.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .share-section {
+            margin-top: 24px;
+            display: none;
+            justify-content: center;
+        }
+
+        .share-btn {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            color: #344054;
+            font-size: 0.85rem;
+            padding: 8px 16px;
+            min-width: auto;
+            box-shadow: 0 10px 22px rgba(24, 32, 51, 0.08);
+        }
+
+        .share-btn:hover {
+            background: var(--violet);
+            border-color: var(--violet);
+            color: #ffffff;
+        }
+
+        #card-iframe-wrapper {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+
+        .empty-preview {
+            border: 1px dashed rgba(52, 109, 255, 0.32);
+            border-radius: 8px;
+            background:
+                linear-gradient(135deg, rgba(255, 98, 79, 0.08), rgba(0, 168, 135, 0.08)),
+                #ffffff;
+            min-height: 360px;
+            display: grid;
+            place-items: center;
+            padding: 28px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .empty-preview strong {
+            display: block;
+            color: var(--ink);
+            font-size: 1.15rem;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 820px) {
+            body {
+                padding: 12px;
+                align-items: stretch;
+            }
+
+            .app-shell {
+                grid-template-columns: 1fr;
+                min-height: auto;
+            }
+
+            .control-panel,
+            .preview-panel {
+                padding: 38px 24px 28px;
+            }
+
+            .control-panel {
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+
+            h1 {
+                gap: 6px;
+                font-size: 1.72rem;
+            }
+
+            h1::before {
+                inset: -10px -10px -9px;
+            }
+
+            .title-github,
+            .title-dev-card {
+                padding-inline: 6px;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .quick-row {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .sample-btn {
+                width: 100%;
+                padding-inline: 8px;
+            }
+
+            #result-area {
+                min-height: 360px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="app-shell">
+        <section class="control-panel" aria-labelledby="app-title">
+            <div class="brand-row">
+                <span class="brand-mark">GH</span>
+                <span class="brand-text">Developer Card Studio</span>
+            </div>
+
+            <h1 id="app-title"><span class="title-github">GitHub</span> <span class="title-dev-card">Dev Card</span></h1>
+            <p class="subtitle">Make a shareable profile card from any public GitHub username.</p>
+
+            <div class="error-message" id="error"></div>
+
+            <label class="field-label" for="username">GitHub username</label>
+            <div class="input-group">
+                <input type="text" id="username" placeholder="e.g. torvalds" spellcheck="false">
+                <button id="generate-btn">Generate Card</button>
+            </div>
+
+            <div class="quick-row" aria-label="Example usernames">
+                <button class="sample-btn" type="button" data-username="torvalds">torvalds</button>
+                <button class="sample-btn" type="button" data-username="octocat">octocat</button>
+                <button class="sample-btn" type="button" data-username="gaearon">gaearon</button>
+            </div>
+        </section>
+
+        <section class="preview-panel" aria-label="Generated card preview">
+            <div class="preview-header">
+                <span class="preview-title">Preview</span>
+                <span class="preview-pill" id="preview-status">Ready</span>
+            </div>
+
+            <div id="result-area">
+                <div class="skeleton" id="loader"></div>
+                <div id="card-display" class="card-container visible">
+                    <div class="empty-preview">
+                        <div>
+                            <strong>No card yet</strong>
+                            Generate a profile to see it here.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="share-section" id="share-section">
+                    <button class="share-btn" id="copy-btn">
+                        <svg style="margin-right: 8px;" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"></path>
+                            <path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"></path>
+                        </svg>
+                        Copy Card URL
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Docker replaces this value; local static runs fall back to the dev backend.
+        const BACKEND_URL = "${BACKEND_URL}";
+        const API_BASE = BACKEND_URL.startsWith("$") ? "http://127.0.0.1:8080" : BACKEND_URL;
+        const generateBtn = document.getElementById('generate-btn');
+        const usernameInput = document.getElementById('username');
+        const errorDiv = document.getElementById('error');
+        const loader = document.getElementById('loader');
+        const cardDisplay = document.getElementById('card-display');
+        const shareSection = document.getElementById('share-section');
+        const copyBtn = document.getElementById('copy-btn');
+        const previewStatus = document.getElementById('preview-status');
+        const sampleButtons = document.querySelectorAll('[data-username]');
+        
+        let lastCardUrl = '';
+
+        async function generateCard() {
+            const username = usernameInput.value.trim();
+            if (!username) return;
+
+            // Reset UI
+            errorDiv.style.display = 'none';
+            cardDisplay.classList.remove('visible');
+            shareSection.style.display = 'none';
+            generateBtn.disabled = true;
+            generateBtn.textContent = 'Generating...';
+            previewStatus.textContent = 'Generating';
+            loader.style.display = 'block';
+
+            try {
+                const response = await fetch(`${API_BASE}/generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username })
+                });
+
+                if (!response.ok) {
+                    const data = await response.json();
+                    throw new Error(data.detail || 'Failed to generate card');
+                }
+
+                const data = await response.json();
+                
+                // Set result
+                lastCardUrl = API_BASE ? `${API_BASE}${data.card_url}` : `${window.location.origin}${data.card_url}`;
+                
+                // We render the HTML directly. To prevent style leakage, we could use an iframe,
+                // but for this prototype we'll inject it into a scoped div.
+                cardDisplay.innerHTML = `<div id="card-iframe-wrapper">${data.html}</div>`;
+                
+                // Show with animation
+                loader.style.display = 'none';
+                cardDisplay.classList.add('visible');
+                shareSection.style.display = 'flex';
+                previewStatus.textContent = data.cached ? 'Cached' : 'Generated';
+
+            } catch (err) {
+                loader.style.display = 'none';
+                errorDiv.textContent = err.message;
+                errorDiv.style.display = 'block';
+                previewStatus.textContent = 'Error';
+            } finally {
+                generateBtn.disabled = false;
+                generateBtn.textContent = 'Generate Card';
+            }
+        }
+
+        generateBtn.addEventListener('click', generateCard);
+        sampleButtons.forEach((button) => {
+            button.addEventListener('click', () => {
+                usernameInput.value = button.dataset.username;
+                generateCard();
+            });
+        });
+        usernameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') generateCard();
+        });
+
+        copyBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(lastCardUrl).then(() => {
+                const originalText = copyBtn.innerHTML;
+                copyBtn.textContent = 'Copied!';
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>

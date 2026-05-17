@@ -1,0 +1,17 @@
+.env
+*.env
+backend/.env
+
+backend/.venv/
+backend/__pycache__/
+backend/**/*.pyc
+backend/**/*.pyo
+
+backend/.uvicorn.*.log
+frontend/.frontend.*.log
+*.log
+
+backend/static/cards/*.html
+
+.DS_Store
+Thumbs.db

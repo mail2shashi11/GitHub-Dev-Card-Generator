@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+mcp[cli]
+google-adk
+google-genai
+google-generativeai
+python-dotenv
+httpx
